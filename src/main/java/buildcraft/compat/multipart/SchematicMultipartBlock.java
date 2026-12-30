@@ -13,6 +13,7 @@ import buildcraft.api.blueprints.IBuilderContext;
 import buildcraft.api.blueprints.MappingNotFoundException;
 import buildcraft.api.blueprints.MappingRegistry;
 import buildcraft.api.blueprints.SchematicBlock;
+import buildcraft.api.core.BCLog;
 import codechicken.lib.vec.BlockCoord;
 import codechicken.multipart.TMultiPart;
 import codechicken.multipart.handler.MultipartProxy;
@@ -124,6 +125,9 @@ public final class SchematicMultipartBlock extends SchematicBlock {
             SchematicPart s = MultipartSchematics.getSchematic(tag.getString("type"));
             if (s == null || !s.isValid(tag.getCompoundTag("part"))) {
                 parts.removeTag(i);
+                // The next element shifts into position i; without this the loop would skip it
+                // and the requirements list would fall out of alignment with the parts list.
+                i--;
                 continue;
             }
 
@@ -147,8 +151,8 @@ public final class SchematicMultipartBlock extends SchematicBlock {
                 }
             } catch (MappingNotFoundException e) {
                 defaultPermission = BuildingPermission.CREATIVE_ONLY;
-            } catch (Throwable t) {
-                t.printStackTrace();
+            } catch (RuntimeException e) {
+                BCLog.logger.warn("Failed to read a stored item stack from a multipart blueprint", e);
                 defaultPermission = BuildingPermission.CREATIVE_ONLY;
             }
         }

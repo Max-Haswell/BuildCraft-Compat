@@ -26,10 +26,18 @@ import forestry.api.genetics.IAlleleRegistry;
 
 public class CompatModuleForestry extends CompatModuleBase {
 
-    public static IBeeRoot beeRoot;
+    private static IBeeRoot beeRoot;
 
     /** Pipe used to sort bees from Forestry. */
     private static Item pipeItemsPropolis;
+
+    /**
+     * Returns the Forestry bee root captured during preInit, or {@code null} if Forestry has not
+     * provided one (yet). Callers must null-check the result.
+     */
+    public static IBeeRoot getBeeRoot() {
+        return beeRoot;
+    }
 
     @Override
     public String name() {
@@ -109,7 +117,7 @@ public class CompatModuleForestry extends CompatModuleBase {
     public static void missingMapping(FMLMissingMappingsEvent event) {
         for (FMLMissingMappingsEvent.MissingMapping mapping : event.getAll()) {
             if (mapping.type == GameRegistry.Type.ITEM) {
-                if (mapping.name.equals("Forestry:item.PipeItemsPropolis")) {
+                if (pipeItemsPropolis != null && mapping.name.equals("Forestry:item.PipeItemsPropolis")) {
                     mapping.remap(pipeItemsPropolis);
                 }
             }

@@ -1,7 +1,7 @@
 package buildcraft;
 
 import java.io.File;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.world.World;
@@ -73,8 +73,10 @@ public class BuildCraftCompat extends BuildCraftMod {
     public static BuildCraftCompat instance;
 
     private static Configuration config;
-    private static final HashSet<CompatModuleBase> modules;
-    private static final HashSet<String> moduleNames;
+    // LinkedHashSet keeps the registration order from preInit so that init/postInit run in a
+    // deterministic order instead of depending on hash iteration order.
+    private static final LinkedHashSet<CompatModuleBase> modules;
+    private static final LinkedHashSet<String> moduleNames;
     private static ChannelHandler compatChannelHandler;
 
     public Configuration getConfig() {
@@ -94,6 +96,10 @@ public class BuildCraftCompat extends BuildCraftMod {
     }
 
     public static EntityPlayer getFakePlayerAbove(World world, int x, int y, int z) {
+        if (!(world instanceof WorldServer)) {
+            BCLog.logger.warn("getFakePlayerAbove called with a non-server world, returning null");
+            return null;
+        }
         EntityPlayer player = BuildCraftAPI.proxy.getBuildCraftPlayer((WorldServer) world).get();
         if (player != null) {
             player.posX = x;
@@ -190,7 +196,7 @@ public class BuildCraftCompat extends BuildCraftMod {
     }
 
     static {
-        modules = new HashSet<CompatModuleBase>();
-        moduleNames = new HashSet<String>();
+        modules = new LinkedHashSet<CompatModuleBase>();
+        moduleNames = new LinkedHashSet<String>();
     }
 }

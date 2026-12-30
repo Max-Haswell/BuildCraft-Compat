@@ -10,6 +10,7 @@ import com.google.common.collect.Sets;
 
 import buildcraft.api.blueprints.IBuilderContext;
 import buildcraft.api.blueprints.SchematicTile;
+import buildcraft.api.core.BCLog;
 import buildcraft.api.core.BlockIndex;
 
 public class SchematicRLButton extends SchematicTile {
@@ -23,24 +24,25 @@ public class SchematicRLButton extends SchematicTile {
         }
     }
 
+    @Override
     public void storeRequirements(IBuilderContext context, int x, int y, int z) {
         TileEntity tile = context.world().getTileEntity(x, y, z);
         if (tile != null) {
-            // HACK!
+            // RedLogic's button tile exposes its dropped item only through a public
+            // getItemDropped() method and there is no matching BuildCraft API for it,
+            // so fall back to reflection. Failing to read it is non-fatal: the blueprint
+            // simply stores no requirements for this button.
             try {
                 Method m = tile.getClass().getMethod("getItemDropped");
-                if (m != null) {
-                    Object o = m.invoke(tile);
-                    if (o instanceof ItemStack) {
-                        this.storedRequirements = new ItemStack[1];
-                        this.storedRequirements[0] = (ItemStack) o;
-                    }
+                Object o = m.invoke(tile);
+                if (o instanceof ItemStack) {
+                    this.storedRequirements = new ItemStack[1];
+                    this.storedRequirements[0] = (ItemStack) o;
                 }
-            } catch (Exception e) {
-                e.printStackTrace();
+            } catch (ReflectiveOperationException e) {
+                BCLog.logger.debug("Failed to read the dropped item from " + tile.getClass().getName(), e);
             }
         }
-
     }
 
     @Override

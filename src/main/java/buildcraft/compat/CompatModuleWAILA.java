@@ -5,7 +5,11 @@ import cpw.mods.fml.common.event.FMLInterModComms;
 
 public class CompatModuleWAILA extends CompatModuleBase {
 
-    public static boolean ENABLE_BUILDER_DEBUG = false;
+    private static boolean builderDebugEnabled = false;
+
+    public static boolean isBuilderDebugEnabled() {
+        return builderDebugEnabled;
+    }
 
     @Override
     public String name() {
@@ -14,7 +18,7 @@ public class CompatModuleWAILA extends CompatModuleBase {
 
     @Override
     public void preInit() {
-        ENABLE_BUILDER_DEBUG = BuildCraftCompat.instance.getConfig().getBoolean(
+        builderDebugEnabled = BuildCraftCompat.instance.getConfig().getBoolean(
                 "showBuilderSupportDebug",
                 "waila",
                 false,

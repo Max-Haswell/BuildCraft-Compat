@@ -48,7 +48,13 @@ public class CropHandlerAgriCraft implements ICropHandler {
 
     @Override
     public boolean harvestCrop(World world, int x, int y, int z, List<ItemStack> drops) {
+        if (!(world instanceof WorldServer)) {
+            return false;
+        }
         EntityPlayer player = BuildCraftAPI.proxy.getBuildCraftPlayer((WorldServer) world).get();
+        if (player == null) {
+            return false;
+        }
         return world.getBlock(x, y, z)
                 .onBlockActivated(world, x, y, z, player, ForgeDirection.UP.ordinal(), 0.5f, 0.5f, 0.5f);
     }

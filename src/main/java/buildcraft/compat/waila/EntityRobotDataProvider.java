@@ -8,6 +8,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 
+import buildcraft.api.core.BCLog;
 import buildcraft.api.robots.EntityRobotBase;
 import buildcraft.robotics.EntityRobot;
 import buildcraft.robotics.ai.AIRobotShutdown;
@@ -60,8 +61,10 @@ public class EntityRobotDataProvider implements IWailaEntityProvider {
                     currenttip.add(EnumChatFormatting.ITALIC + "Invalid");
                 }
             }
-        } catch (Exception e) {
-
+        } catch (RuntimeException e) {
+            // Tooltip rendering must never break Waila; a missing/garbled NBT payload just
+            // results in the status lines above with no robot state appended.
+            BCLog.logger.debug("Failed to read robot state from WAILA NBT data", e);
         }
 
         return currenttip;

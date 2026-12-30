@@ -3,6 +3,7 @@ package buildcraft.compat;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 
+import buildcraft.api.core.BCLog;
 import buildcraft.api.statements.StatementManager;
 import buildcraft.compat.mfr.MFRTriggerProvider;
 import buildcraft.robotics.EntityRobot;
@@ -40,8 +41,9 @@ public class CompatModuleMFR extends CompatModuleBase {
                     Loader.instance().activeModContainer(),
                     "MineFactoryReloaded",
                     c.newInstance("registerSafariNetBlacklist", EntityRobot.class));
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (ReflectiveOperationException | SecurityException e) {
+            BCLog.logger.warn(
+                    "Failed to register the EntityRobot safari-net blacklist hook with MineFactoryReloaded", e);
         }
     }
 }

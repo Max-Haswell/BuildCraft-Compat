@@ -6,6 +6,7 @@ import java.util.List;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockCrops;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
@@ -37,20 +38,15 @@ public class CropHandlerHarvestCraft extends CropHandlerPlantable {
 
     @Override
     public boolean harvestCrop(World world, int x, int y, int z, List<ItemStack> list) {
-        if (!world.isRemote) {
+        if (!world.isRemote && world instanceof WorldServer) {
             Block b = world.getBlock(x, y, z);
             if (pamCrops.contains(b)) {
                 if (world.getBlockMetadata(x, y, z) == 7) {
-                    b.onBlockActivated(
-                            world,
-                            x,
-                            y,
-                            z,
-                            BuildCraftAPI.proxy.getBuildCraftPlayer((WorldServer) world).get(),
-                            0,
-                            0.0F,
-                            0.0F,
-                            0.0F);
+                    EntityPlayer player = BuildCraftAPI.proxy.getBuildCraftPlayer((WorldServer) world).get();
+                    if (player == null) {
+                        return false;
+                    }
+                    b.onBlockActivated(world, x, y, z, player, 0, 0.0F, 0.0F, 0.0F);
                     return world.getBlockMetadata(x, y, z) == 0;
                 }
             }

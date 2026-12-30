@@ -102,6 +102,21 @@ public class AssemblyTable {
         return matchedIngredients == ingredients.length;
     }
 
+    /**
+     * Checks whether a recipe with the given id is currently registered. Needed before
+     * re-registering a removed recipe on undo, because the assembly table manager rejects
+     * duplicate ids.
+     */
+    private static boolean isRegistered(String recipeId) {
+        if (recipeId == null) return false;
+        for (IFlexibleRecipe<ItemStack> candidate : BuildcraftRecipeRegistry.assemblyTable.getRecipes()) {
+            if (recipeId.equals(candidate.getId())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // ######################
     // ### Action classes ###
     // ######################
@@ -173,27 +188,34 @@ public class AssemblyTable {
             BuildcraftRecipeRegistry.assemblyTable.removeRecipe(recipe);
         }
 
-        // TODO: RESTORE UNDO
         @Override
         public boolean canUndo() {
-            return false;
+            return true;
         }
 
         @Override
         public void undo() {
-            // ((AssemblyRecipeManager) BuildcraftRecipes.assemblyTable).getRecipes().add(recipe);
+            if (!isRegistered(recipe.getId())) {
+                BuildcraftRecipeRegistry.assemblyTable.addRecipe(recipe);
+            }
+        }
+
+        private String describeOutput() {
+            Object recipeOutput = ((IFlexibleRecipeViewable) recipe).getOutput();
+            if (recipeOutput instanceof ItemStack) {
+                return ((ItemStack) recipeOutput).getDisplayName();
+            }
+            return String.valueOf(recipeOutput);
         }
 
         @Override
         public String describe() {
-            return "Removing assembly table recipe for "
-                    + ((ItemStack) ((IFlexibleRecipeViewable) recipe).getOutput()).getDisplayName();
+            return "Removing assembly table recipe for " + describeOutput();
         }
 
         @Override
         public String describeUndo() {
-            return "Restoring assembly table recipe for "
-                    + ((ItemStack) ((IFlexibleRecipeViewable) recipe).getOutput()).getDisplayName();
+            return "Restoring assembly table recipe for " + describeOutput();
         }
 
         @Override
@@ -205,9 +227,20 @@ public class AssemblyTable {
     private static class RemoveRecipeByNameAction implements IUndoableAction {
 
         private final String name;
+        private final IFlexibleRecipe<ItemStack> recipe;
 
         public RemoveRecipeByNameAction(String name) {
             this.name = name;
+            // Snapshot the recipe while it is still registered so that undo can restore it.
+            // If no recipe with this id exists right now, the removal cannot be undone.
+            IFlexibleRecipe<ItemStack> found = null;
+            for (IFlexibleRecipe<ItemStack> candidate : BuildcraftRecipeRegistry.assemblyTable.getRecipes()) {
+                if (name.equals(candidate.getId())) {
+                    found = candidate;
+                    break;
+                }
+            }
+            this.recipe = found;
         }
 
         @Override
@@ -217,11 +250,15 @@ public class AssemblyTable {
 
         @Override
         public boolean canUndo() {
-            return false;
+            return recipe != null;
         }
 
         @Override
-        public void undo() {}
+        public void undo() {
+            if (recipe != null && !isRegistered(name)) {
+                BuildcraftRecipeRegistry.assemblyTable.addRecipe(recipe);
+            }
+        }
 
         @Override
         public String describe() {

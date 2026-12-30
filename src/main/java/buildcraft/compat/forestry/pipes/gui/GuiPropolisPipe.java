@@ -64,7 +64,9 @@ public class GuiPropolisPipe extends GuiBuildCraft {
             container.addWidget(new TypeFilterSlot(8, 18 + i * 18, ForgeDirection.values()[i], pipeLogic));
         }
 
-        IApiaristTracker tracker = CompatModuleForestry.beeRoot
+        // The propolis pipe is only registered when the bee root is available (see
+        // CompatModuleForestry#preInitTransport), so the accessor is non-null in practice here.
+        IApiaristTracker tracker = CompatModuleForestry.getBeeRoot()
                 .getBreedingTracker(player.worldObj, player.getGameProfile());
         for (int i = 0; i < 6; i++) {
             for (int pattern = 0; pattern < 3; pattern++) {

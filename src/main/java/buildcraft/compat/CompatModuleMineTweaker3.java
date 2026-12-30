@@ -2,6 +2,7 @@ package buildcraft.compat;
 
 import java.lang.reflect.Field;
 
+import buildcraft.api.core.BCLog;
 import buildcraft.compat.minetweaker.AssemblyTable;
 import buildcraft.compat.minetweaker.Fuels;
 import buildcraft.compat.minetweaker.ProgrammingTable;
@@ -28,8 +29,10 @@ public class CompatModuleMineTweaker3 extends CompatModuleBase {
                 if (internal instanceof String) {
                     return new FlexibleRecipeIngredientOreStack((String) internal, ingredient.getAmount());
                 }
-            } catch (Exception e) {
-
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                // Ore-dictionary lookup is best-effort: fall through to the plain internal
+                // ingredient below instead of failing the whole recipe registration.
+                BCLog.logger.debug("Falling back to the raw MineTweaker ingredient", e);
             }
         }
 
