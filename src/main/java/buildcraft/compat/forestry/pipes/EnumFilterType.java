@@ -9,6 +9,7 @@ import buildcraft.compat.CompatModuleForestry;
 import buildcraft.texture.TextureManager;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import forestry.api.apiculture.IBeeRoot;
 
 public enum EnumFilterType {
 
