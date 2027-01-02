@@ -29,7 +29,10 @@ public class CompatGuiHandler implements IGuiHandler {
 
         switch (id) {
             case GuiIds.PIPE_APIARIST: {
-                IApiaristTracker tracker = CompatModuleForestry.beeRoot
+                if (CompatModuleForestry.getBeeRoot() == null) {
+                    return null;
+                }
+                IApiaristTracker tracker = CompatModuleForestry.getBeeRoot()
                         .getBreedingTracker(world, player.getGameProfile());
                 tracker.synchToPlayer(player);
                 return new ContainerPropolisPipe(

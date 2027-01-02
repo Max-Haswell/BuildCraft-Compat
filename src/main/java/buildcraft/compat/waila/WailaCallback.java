@@ -27,7 +27,7 @@ public final class WailaCallback {
             callbackTransport(registry);
         }
 
-        if (CompatModuleWAILA.ENABLE_BUILDER_DEBUG) {
+        if (CompatModuleWAILA.isBuilderDebugEnabled()) {
             registry.registerTailProvider(new BuilderDebugDataProvider(), Block.class);
         }
     }

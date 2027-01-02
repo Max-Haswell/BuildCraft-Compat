@@ -13,19 +13,16 @@ public class BPPneumaticTubeInjectable implements IInjectable {
     public final IPneumaticTube tube;
 
     public BPPneumaticTubeInjectable(IPneumaticTube tube) {
-        System.out.println("attempt");
         this.tube = tube;
     }
 
     @Override
     public boolean canInjectItems(ForgeDirection forgeDirection) {
-        System.out.println("attempt");
         return true;
     }
 
     @Override
     public int injectItem(ItemStack stack, boolean doAdd, ForgeDirection from, EnumColor color) {
-        System.out.println("attempt");
         IPneumaticTube.TubeColor tubeColor = IPneumaticTube.TubeColor.NONE;
         if (color != null) {
             tubeColor = IPneumaticTube.TubeColor.values()[color.ordinal()];

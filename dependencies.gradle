@@ -38,10 +38,12 @@ dependencies {
     compileOnly("curse.maven:minefactory-reloaded-66672:2366150") {
         transitive = false
     }
-    //compileOnly("curse.maven:applemilktea2-229325:2341197") {
-    //    transitive = false
-    //}
-    compileOnly(files("dependencies/AppleMilkTea2-1.7.10_2.9n.jar"))
+    // Pulled from CurseMaven instead of vendoring the jar in the repository.
+    // File 2341197 is exactly AppleMilkTea2-1.7.10_2.9n.jar (SHA-1
+    // 0d82f7220901d9791d2a3a33b82a37f8b549a046), which used to live under dependencies/.
+    compileOnly("curse.maven:applemilktea2-229325:2341197") {
+        transitive = false
+    }
     compileOnly("curse.maven:mekanism-268560:2475797") {
         transitive = false
     }
@@ -54,5 +56,11 @@ dependencies {
     compileOnly(rfg.deobf('maven.modrinth:redlogic:59.1.13'))
     compileOnly(rfg.deobf('maven.modrinth:immibis-microblocks:59.1.2'))
     compileOnly(rfg.deobf('maven.modrinth:immibis-core:59.1.4'))
+
+    // Testing
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine'
 
 }

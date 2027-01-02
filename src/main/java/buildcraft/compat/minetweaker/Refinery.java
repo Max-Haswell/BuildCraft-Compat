@@ -6,6 +6,8 @@
 package buildcraft.compat.minetweaker;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Iterator;
 import java.util.List;
 
 import net.minecraftforge.fluids.Fluid;
@@ -82,20 +84,25 @@ public class Refinery {
             this.ticksPerMB = ticksPerMB;
         }
 
+        private String recipeName() {
+            if (input2 == null) {
+                return "MineTweaker:" + input1.getName() + ":" + output.getName();
+            }
+            return "MineTweaker:" + input1.getName() + ":" + input2.getName() + ":" + output.getName();
+        }
+
         @Override
         public void apply() {
             if (input2 == null) {
-                String name = "MineTweaker:" + input1.getName() + ":" + output.getName();
                 BuildcraftRecipeRegistry.refinery.addRecipe(
-                        name,
+                        recipeName(),
                         MineTweakerMC.getLiquidStack(input1),
                         MineTweakerMC.getLiquidStack(output),
                         energyPerMB,
                         ticksPerMB);
             } else {
-                String name = "MineTweaker:" + input1.getName() + ":" + input2.getName() + ":" + output.getName();
                 BuildcraftRecipeRegistry.refinery.addRecipe(
-                        name,
+                        recipeName(),
                         MineTweakerMC.getLiquidStack(input1),
                         MineTweakerMC.getLiquidStack(input2),
                         MineTweakerMC.getLiquidStack(output),
@@ -111,8 +118,7 @@ public class Refinery {
 
         @Override
         public void undo() {
-            String name = "MineTweaker:" + input1.getName() + ":" + input2.getName() + ":" + output.getName();
-            BuildcraftRecipeRegistry.refinery.removeRecipe(name);
+            BuildcraftRecipeRegistry.refinery.removeRecipe(recipeName());
         }
 
         @Override
@@ -134,9 +140,69 @@ public class Refinery {
     private static class RemoveRecipeAction implements IUndoableAction {
 
         private final IFlexibleRecipe<FluidStack> recipe;
+        private final boolean canRestore;
+        private final String recipeId;
+        private final FluidStack input1;
+        private final FluidStack input2;
+        private final FluidStack output;
+        private final int energyCost;
+        private final int craftingDelay;
 
         public RemoveRecipeAction(IFlexibleRecipe<FluidStack> recipe) {
             this.recipe = recipe;
+
+            boolean restore = false;
+            String id = null;
+            FluidStack in1 = null;
+            FluidStack in2 = null;
+            FluidStack out = null;
+            int energy = 0;
+            int delay = 0;
+
+            // Unlike the assembly table manager, the refinery manager has no
+            // addRecipe(IFlexibleRecipe) overload, so snapshot the recipe through the viewable
+            // API while it is still registered; undo re-registers an equivalent recipe from
+            // this snapshot. Recipes whose inputs or output are not plain FluidStacks cannot
+            // be restored this way and honestly report canUndo() == false.
+            if (recipe instanceof IFlexibleRecipeViewable) {
+                IFlexibleRecipeViewable viewable = (IFlexibleRecipeViewable) recipe;
+                Object recipeOutput = viewable.getOutput();
+                Collection<Object> inputs = viewable.getInputs();
+                long craftingTime = viewable.getCraftingTime();
+                if (recipeOutput instanceof FluidStack
+                        && inputs != null
+                        && (inputs.size() == 1 || inputs.size() == 2)
+                        && craftingTime >= 0
+                        && craftingTime <= Integer.MAX_VALUE) {
+                    boolean fluidsOnly = true;
+                    for (Object input : inputs) {
+                        if (!(input instanceof FluidStack)) {
+                            fluidsOnly = false;
+                            break;
+                        }
+                    }
+                    if (fluidsOnly) {
+                        Iterator<Object> iterator = inputs.iterator();
+                        in1 = ((FluidStack) iterator.next()).copy();
+                        if (inputs.size() == 2) {
+                            in2 = ((FluidStack) iterator.next()).copy();
+                        }
+                        out = ((FluidStack) recipeOutput).copy();
+                        id = recipe.getId();
+                        energy = viewable.getEnergyCost();
+                        delay = (int) craftingTime;
+                        restore = id != null && in1 != null && out != null;
+                    }
+                }
+            }
+
+            this.canRestore = restore;
+            this.recipeId = id;
+            this.input1 = in1;
+            this.input2 = in2;
+            this.output = out;
+            this.energyCost = energy;
+            this.craftingDelay = delay;
         }
 
         @Override
@@ -144,27 +210,47 @@ public class Refinery {
             BuildcraftRecipeRegistry.refinery.removeRecipe(recipe);
         }
 
-        // TODO: Re-add undo support
         @Override
         public boolean canUndo() {
-            return false;
+            return canRestore;
         }
 
         @Override
         public void undo() {
+            if (!canRestore || BuildcraftRecipeRegistry.refinery.getRecipe(recipeId) != null) {
+                return;
+            }
+            if (input2 == null) {
+                BuildcraftRecipeRegistry.refinery.addRecipe(
+                        recipeId, input1.copy(), output.copy(), energyCost, craftingDelay);
+            } else {
+                BuildcraftRecipeRegistry.refinery.addRecipe(
+                        recipeId, input1.copy(), input2.copy(), output.copy(), energyCost, craftingDelay);
+            }
+        }
 
+        private String describeOutput() {
+            if (!(recipe instanceof IFlexibleRecipeViewable)) {
+                return String.valueOf(recipe.getId());
+            }
+            Object recipeOutput = ((IFlexibleRecipeViewable) recipe).getOutput();
+            if (recipeOutput instanceof FluidStack) {
+                return ((FluidStack) recipeOutput).getLocalizedName();
+            }
+            if (recipeOutput instanceof Fluid) {
+                return ((Fluid) recipeOutput).getName();
+            }
+            return String.valueOf(recipeOutput);
         }
 
         @Override
         public String describe() {
-            return "Removing refinery recipe for "
-                    + ((FluidStack) ((IFlexibleRecipeViewable) recipe).getOutput()).getLocalizedName();
+            return "Removing refinery recipe for " + describeOutput();
         }
 
         @Override
         public String describeUndo() {
-            return "Restoring refinery recipe for "
-                    + ((FluidStack) ((IFlexibleRecipeViewable) recipe).getOutput()).getLocalizedName();
+            return "Restoring refinery recipe for " + describeOutput();
         }
 
         @Override

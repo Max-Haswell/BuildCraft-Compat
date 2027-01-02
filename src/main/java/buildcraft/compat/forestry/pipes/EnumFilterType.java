@@ -29,10 +29,11 @@ public enum EnumFilterType {
     NATURAL;
 
     public static EnumFilterType getType(ItemStack stack) {
-        if (CompatModuleForestry.beeRoot.isMember(stack)) {
-            if (CompatModuleForestry.beeRoot.isDrone(stack)) {
+        IBeeRoot beeRoot = CompatModuleForestry.getBeeRoot();
+        if (beeRoot != null && beeRoot.isMember(stack)) {
+            if (beeRoot.isDrone(stack)) {
                 return DRONE;
-            } else if (CompatModuleForestry.beeRoot.isMated(stack)) {
+            } else if (beeRoot.isMated(stack)) {
                 return QUEEN;
             } else {
                 return PRINCESS;

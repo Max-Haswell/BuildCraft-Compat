@@ -61,11 +61,16 @@ public class SchematicTileMicroblocks extends SchematicTile {
     private final SchematicTile wrapped;
 
     public SchematicTileMicroblocks(SchematicRegistry.SchematicConstructor c) {
-        SchematicTile t = null;
+        SchematicTile t;
         try {
             t = (SchematicTile) c.newInstance();
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (ReflectiveOperationException | ClassCastException e) {
+            // Every delegated method below dereferences `wrapped`, so falling back to a plain
+            // SchematicTile is strictly better than leaving it null and crashing later.
+            BCLog.logger.warn(
+                    "Failed to instantiate the wrapped schematic, falling back to a plain SchematicTile",
+                    e);
+            t = new SchematicTile();
         }
         wrapped = t;
     }
@@ -222,13 +227,26 @@ public class SchematicTileMicroblocks extends SchematicTile {
     protected void storeMicroblockRequirements(IBuilderContext context, int x, int y, int z) {
         NBTTagList list = getICMP(wrapped.tileNBT);
         if (list != null) {
-            ArrayList rqs = new ArrayList();
+            if (!(context.world() instanceof WorldServer)) {
+                BCLog.logger.warn("Skipping microblock requirements outside of a server world");
+                return;
+            }
+            ArrayList<ItemStack> rqs = new ArrayList<ItemStack>();
             EntityPlayer fakePlayer = CoreProxy.proxy.getBuildCraftPlayer((WorldServer) context.world()).get();
+            if (fakePlayer == null) {
+                BCLog.logger.warn("Skipping microblock requirements: no fake player available");
+                return;
+            }
 
             for (int i = 0; i < list.tagCount(); i++) {
                 Part part = Part.readFromNBT(list.getCompoundTagAt(i));
-                rqs.add(part.type.getDroppedStack(part, fakePlayer));
-                System.out.println(part.type.getDroppedStack(part, fakePlayer).toString());
+                if (part == null || part.type == null) {
+                    continue;
+                }
+                ItemStack dropped = part.type.getDroppedStack(part, fakePlayer);
+                if (dropped != null) {
+                    rqs.add(dropped);
+                }
             }
 
             wrapped.storedRequirements = (ItemStack[]) JavaTools

@@ -19,12 +19,18 @@ public class CropHandlerForestry implements ICropHandler {
     private static ITreeRoot treeRoot;
 
     public static void postInit() {
-        treeRoot = (ITreeRoot) AlleleManager.alleleRegistry.getSpeciesRoot("rootTrees");
+        treeRoot = null;
+        if (AlleleManager.alleleRegistry != null) {
+            Object root = AlleleManager.alleleRegistry.getSpeciesRoot("rootTrees");
+            if (root instanceof ITreeRoot) {
+                treeRoot = (ITreeRoot) root;
+            }
+        }
     }
 
     @Override
     public boolean isSeed(ItemStack itemStack) {
-        if (treeRoot.getType(itemStack) != EnumGermlingType.SAPLING) {
+        if (treeRoot == null || treeRoot.getType(itemStack) != EnumGermlingType.SAPLING) {
             return false;
         }
         ITree tree = treeRoot.getMember(itemStack);

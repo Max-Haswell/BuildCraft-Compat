@@ -1,0 +1,8 @@
+// RFG doesn't configure useJUnitPlatform(); without it Gradle uses the JUnit 4
+// runner and can't discover JUnit 5 tests. Configure it explicitly here.
+test {
+    useJUnitPlatform()
+    testLogging {
+        events "passed", "skipped", "failed"
+    }
+}

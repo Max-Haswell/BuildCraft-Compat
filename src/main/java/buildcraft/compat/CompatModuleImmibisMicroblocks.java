@@ -85,8 +85,10 @@ public class CompatModuleImmibisMicroblocks extends CompatModuleBase {
                 try {
                     TileEntity t = b.createTileEntity(test, meta);
                     isImmibis = t instanceof ICoverableTile;
-                } catch (Exception e) {
-
+                } catch (RuntimeException e) {
+                    // Some mods throw while constructing tile entities against the fake test
+                    // world; treat those blocks as not Immibis-covered and move on.
+                    BCLog.logger.debug("Failed to probe " + s + " for Immibis microblock support", e);
                 }
             }
 

@@ -21,6 +21,7 @@ import buildcraft.transport.pipes.events.PipeEventItem;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import forestry.api.apiculture.IBee;
+import forestry.api.apiculture.IBeeRoot;
 import forestry.api.genetics.IAllele;
 
 public class PipeItemsPropolis extends Pipe<PipeTransportItems> {
@@ -103,8 +104,9 @@ public class PipeItemsPropolis extends Pipe<PipeTransportItems> {
         EnumFilterType type = EnumFilterType.getType(event.item.getItemStack());
         IBee bee = null;
 
-        if (type != EnumFilterType.ITEM) {
-            bee = CompatModuleForestry.beeRoot.getMember(event.item.getItemStack());
+        IBeeRoot beeRoot = CompatModuleForestry.getBeeRoot();
+        if (type != EnumFilterType.ITEM && beeRoot != null) {
+            bee = beeRoot.getMember(event.item.getItemStack());
         }
 
         // Filtered outputs
@@ -166,6 +168,8 @@ public class PipeItemsPropolis extends Pipe<PipeTransportItems> {
         // A bit of speed to perhaps prevent bees from popping out of the pipe.
         try {
             event.item.setSpeed(TransportConstants.PIPE_DEFAULT_SPEED * 20F);
-        } catch (Throwable ignored) {}
+        } catch (RuntimeException ignored) {
+            // Best-effort speed tweak only; a failed call must not interrupt item routing.
+        }
     }
 }

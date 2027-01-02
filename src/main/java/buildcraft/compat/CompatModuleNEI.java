@@ -15,7 +15,11 @@ import cpw.mods.fml.relauncher.Side;
 
 public class CompatModuleNEI extends CompatModuleBase {
 
-    public static boolean disableFacadeNEI;
+    private static boolean hideFacadeRecipes;
+
+    public static boolean shouldHideFacadeRecipes() {
+        return hideFacadeRecipes;
+    }
 
     @Override
     public String name() {
@@ -29,7 +33,7 @@ public class CompatModuleNEI extends CompatModuleBase {
 
     @Override
     public void preInit() {
-        disableFacadeNEI = BuildCraftCompat.instance.getConfig()
+        hideFacadeRecipes = BuildCraftCompat.instance.getConfig()
                 .getBoolean("hideFacadeRecipes", "client", false, "Should NEI facade recipes be hidden?");
     }
 

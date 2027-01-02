@@ -11,8 +11,11 @@ public class NEIIntegrationBC {
             return false;
         }
 
-        if (CompatModuleNEI.disableFacadeNEI && ((IFlexibleRecipe) recipe).getId().startsWith("buildcraft:facade")) {
-            return false;
+        if (CompatModuleNEI.shouldHideFacadeRecipes() && recipe instanceof IFlexibleRecipe) {
+            String recipeId = ((IFlexibleRecipe) recipe).getId();
+            if (recipeId != null && recipeId.startsWith("buildcraft:facade")) {
+                return false;
+            }
         }
 
         for (Object o : (recipe).getInputs()) {

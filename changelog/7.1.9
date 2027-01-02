@@ -1,0 +1,21 @@
+This version requires BuildCraft 7.1.61 or later.
+
+Additions:
+
+* MineTweaker: undo support restored for Assembly Table and Refinery recipe removals
+* JUnit 5 smoke tests covering all 28 compat modules
+* README now lists every compat module and how to build
+
+Bugs fixed:
+
+* Removed leftover debug console output (BluePower pneumatic tubes, Immibis microblocks)
+* Fixed possible crashes from unsafe WorldServer casts and null fake players
+* Fixed blueprint reading skipping a Forge Multipart part after an invalid one
+* Fixed a NullPointerException in Refinery undo for single-input recipes
+* Fixed possible NullPointerExceptions around the Forestry bee/tree roots
+
+Changes:
+
+* All failures are now logged through BCLog instead of printStackTrace
+* AppleMilkTea2 is now resolved from CurseMaven instead of a vendored binary jar
+* Compat module load order is now deterministic
